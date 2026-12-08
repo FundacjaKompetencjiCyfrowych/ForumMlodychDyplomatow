@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import DefaultPage from "./[slug]/page";
-import { runQuery } from "../../sanity/groqd";
+import { runQuery, tags } from "../../sanity/groqd";
 import { pagesMetadataQuery } from "../../sanity/queries/page";
 import type { Locale } from "next-intl";
 import { routing } from "../../i18n/routing";
@@ -13,7 +13,8 @@ type Props = {
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
-export const revalidate = 3600; // 1 hour
+
+export const revalidate = 86400; // 1 day
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const parameters = await props.params;
 
@@ -24,6 +25,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     },
     stega: false,
     perspective: "published",
+    tags: tags.pageMeta("home"),
   });
 
   return createSeo(page);

@@ -1,40 +1,39 @@
-import { revalidatePath } from "next/cache";
+import { revalidateTag } from "next/cache";
 import { type NextRequest, NextResponse } from "next/server";
 import { parseBody } from "next-sanity/webhook";
 
-/**
- * @see https://victoreke.com/blog/sanity-webhooks-and-on-demand-revalidation-in-nextjs
- * @see https://www.sanity.io/learn/course/controlling-cached-content-in-next-js/path-based-revalidation
- */
-
-type WebhookPayload = { path?: string };
+type WebhookPayload = { _type?: string; slug?: string | null };
 
 export async function POST(req: NextRequest) {
-  try {
-    if (!process.env.SANITY_REVALIDATE_SECRET) {
-      return new Response("Missing environment variable SANITY_REVALIDATE_SECRET", { status: 500 });
-    }
+  const secret = process.env.SANITY_REVALIDATE_SECRET;
+  if (!secret) {
+    return new Response("Missing SANITY_REVALIDATE_SECRET", { status: 500 });
+  }
 
+  try {
     const { isValidSignature, body } = await parseBody<WebhookPayload>(
       req,
-      process.env.SANITY_REVALIDATE_SECRET
+      secret,
+      true // wait for Sanity's CDN to propagate before we refetch
     );
 
     if (!isValidSignature) {
-      const message = "Invalid signature";
-      return new Response(JSON.stringify({ message, isValidSignature, body }), {
-        status: 401,
-      });
-    } else if (!body?.path) {
-      const message = "Bad Request";
-      return new Response(JSON.stringify({ message, body }), { status: 400 });
+      return new Response("Invalid signature", { status: 401 });
+    }
+    if (!body?._type) {
+      return new Response("Bad Request", { status: 400 });
     }
 
-    revalidatePath(body.path);
-    const message = `Updated route: ${body.path}`;
-    return NextResponse.json({ body, message });
+    const tags = [body._type, body.slug && `${body._type}:${body.slug}`].filter((t): t is string =>
+      Boolean(t)
+    );
+
+    // Next 16: revalidateTag(tag, "max"). Next 15: revalidateTag(tag).
+    for (const tag of tags) revalidateTag(tag, "max");
+
+    return NextResponse.json({ revalidated: tags });
   } catch (err) {
     console.error(err);
-    return new Response((err as Error).message, { status: 500 });
+    return new Response("Internal error", { status: 500 });
   }
 }

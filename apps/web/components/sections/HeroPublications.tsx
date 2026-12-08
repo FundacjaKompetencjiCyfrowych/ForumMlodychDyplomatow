@@ -1,4 +1,4 @@
-import { runQuery } from "@/sanity/groqd";
+import { runQuery, tags } from "@/sanity/groqd";
 import { PageBuilderSectionProps } from "@/sanity/queries/pageBuilder";
 import { countPublicationsQuery } from "@/sanity/queries/publications";
 import React from "react";
@@ -12,6 +12,7 @@ const HeroPublications = async ({
 }: PageBuilderSectionProps<"heroPublicationsSection">) => {
   const { data: queryData } = await runQuery(countPublicationsQuery, {
     parameters: { locale: locale as any },
+    tags: tags.publication(),
   });
 
   return (

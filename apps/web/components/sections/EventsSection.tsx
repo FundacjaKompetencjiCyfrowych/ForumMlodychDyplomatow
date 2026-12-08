@@ -1,6 +1,6 @@
 import type { PageBuilderSectionProps } from "@/sanity/queries/pageBuilder";
 import { getHeading } from "../../lib/heading";
-import { runQuery } from "../../sanity/groqd";
+import { runQuery, tags } from "../../sanity/groqd";
 import { combinedEventsQuery } from "../../sanity/queries/events";
 import { Container } from "../ui/container";
 import { EventTabs } from "../Events/event-tabs";
@@ -15,6 +15,7 @@ const EventsSection = async ({ data, index, locale }: PageBuilderSectionProps<"e
       limit: 2,
       divisionSlug: data.division ? [data.division] : null,
     },
+    tags: tags.event(),
   });
   return (
     <Container className="flex flex-col items-center gap-8" background="slate" contentWidth="xl">

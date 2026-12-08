@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { runQuery } from "../../sanity/groqd";
+import { runQuery, tags } from "../../sanity/groqd";
 import type { PageBuilderSectionProps } from "../../sanity/queries/pageBuilder";
 import type { PaginationQueryFunction, PaginationResult } from "../../sanity/queries/pagination";
 import { peoplePaginatedQuery, type PersonFull } from "../../sanity/queries/person";
@@ -20,6 +20,7 @@ const queryPeople: PaginationQueryFunction<PersonFull, FilterParams> = async (pa
         groups: (params.filters?.groups as string[]) ?? null,
         name: params.q ? `*${params.q}*` : null,
       },
+      tags: tags.person(),
     }
   );
   return res as PaginationResult<PersonFull>;

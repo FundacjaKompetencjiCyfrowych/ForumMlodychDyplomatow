@@ -2,7 +2,7 @@ import type { PageBuilderSectionProps } from "@/sanity/queries/pageBuilder";
 import { getLocale } from "next-intl/server";
 import { Suspense } from "react";
 import { getHeading } from "../../lib/heading";
-import { runQuery } from "../../sanity/groqd";
+import { runQuery, tags } from "../../sanity/groqd";
 import { PublicationCard } from "../ui/publication-card";
 import { latestPublicationsQuery } from "../../sanity/queries/publications";
 import { Container } from "../ui/container";
@@ -14,6 +14,7 @@ const NewPublicationsList = async () => {
   const locale = await getLocale();
   const { data: publications } = await runQuery(latestPublicationsQuery, {
     parameters: { locale, limit: 4 },
+    tags: tags.publication(),
   });
   return (
     <>

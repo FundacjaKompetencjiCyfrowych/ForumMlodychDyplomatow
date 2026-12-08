@@ -5,7 +5,7 @@ import {
   publicationsStaticParams,
   publicationMetadataQuery,
 } from "@/sanity/queries/publications";
-import { runQuery } from "../../../../sanity/groqd";
+import { runQuery, tags } from "../../../../sanity/groqd";
 import { PublicationHero } from "@/components/Publications/PublicationHero";
 import { PublicationBody } from "@/components/Publications/PublicationBody";
 import { RelatedPublications } from "@/components/Publications/RelatedPublications";
@@ -24,12 +24,13 @@ type Params = {
   slug: string;
 };
 
-export const revalidate = 3600; // 1 hour
+export const revalidate = false; // Disable automatic revalidate, only revalidate on demand via sanity webhook
 
 export const generateStaticParams = async () => {
   const { data } = await runQuery(publicationsStaticParams, {
     stega: false,
     perspective: "published",
+    tags: tags.empty,
   });
   return data;
 };
@@ -41,6 +42,7 @@ export async function generateMetadata(props: { params: Promise<Params> }): Prom
     parameters,
     stega: false,
     perspective: "published",
+    tags: tags.publicationMeta(parameters.slug),
   });
 
   return createSeo({
@@ -55,10 +57,12 @@ export default async function PublicationDetailPage({ params }: { params: Promis
   setRequestLocale(locale ?? "pl");
   const { data: publication } = await runQuery(singlePublicationQuery, {
     parameters: { locale, slug },
+    tags: tags.publication(slug),
   });
   const { data: seo } = await runQuery(publicationMetadataQuery, {
     parameters: { locale, slug },
     stega: false,
+    tags: tags.publicationMeta(slug),
   });
 
   if (!publication) {
@@ -75,6 +79,7 @@ export default async function PublicationDetailPage({ params }: { params: Promis
       pubType: publication.type?.title || null,
       limit: 3,
     },
+    tags: tags.publication(slug),
   });
 
   // Formatowanie daty głównego artykułu
@@ -88,7 +93,7 @@ export default async function PublicationDetailPage({ params }: { params: Promis
 
   const isoDate = publication.date ?? undefined;
 
-  const tags =
+  const publicationTags =
     publication.tags
       ?.map((tag) => ({
         name: tag?.name,
@@ -134,7 +139,7 @@ export default async function PublicationDetailPage({ params }: { params: Promis
         category={publication.type?.title ?? ""}
         title={publication.title ?? ""}
         excerpt={publication.excerpt ?? undefined}
-        tags={tags}
+        tags={publicationTags}
         authors={authorsData}
         date={formattedDate}
         isoDate={isoDate}
@@ -151,7 +156,7 @@ export default async function PublicationDetailPage({ params }: { params: Promis
         authors={authorsData}
         date={formattedDate}
         isoDate={isoDate}
-        tags={tags}
+        tags={publicationTags}
         locale={locale}
       />
 

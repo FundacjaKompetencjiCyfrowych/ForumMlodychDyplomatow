@@ -1,11 +1,12 @@
 import { MetadataRoute } from "next";
-import { runQuery } from "../../../sanity/groqd";
+import { runQuery, tags } from "../../../sanity/groqd";
 import { globalMetadataQuery } from "../../../sanity/queries/seo";
-export const revalidate = 3600;
+export const revalidate = 86400; // 1 day
 export async function GET(): Promise<Response> {
   const { data } = await runQuery(globalMetadataQuery, {
     parameters: {},
     stega: false,
+    tags: tags.metadata,
   });
 
   var manifest: MetadataRoute.Manifest = {

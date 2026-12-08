@@ -1,4 +1,4 @@
-import { runQuery } from "../../sanity/groqd";
+import { runQuery, tags } from "../../sanity/groqd";
 import { eventsPaginatedQuery, type EventPreview } from "../../sanity/queries/events";
 import type { PageBuilderSectionProps } from "../../sanity/queries/pageBuilder";
 import type { PaginationQueryFunction, PaginationResult } from "../../sanity/queries/pagination";
@@ -28,6 +28,7 @@ const getEventsAction: PaginationQueryFunction<
         name: params.q ? `*${params.q}*` : null,
         type: params.filters?.type ?? "upcoming",
       },
+      tags: tags.event(),
     }
   );
   return res.data as PaginationResult<EventPreview>;
