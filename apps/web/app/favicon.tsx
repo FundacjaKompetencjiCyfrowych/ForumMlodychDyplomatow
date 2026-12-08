@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { q, runQuery } from "../sanity/groqd";
+import { q, runQuery, tags } from "../sanity/groqd";
 import { imgFragment } from "../sanity/queries/imgFragment";
 import Image from "next/image";
 
@@ -13,7 +13,7 @@ export default async function FavIcon() {
       .project((sub) => ({
         logo: sub.field("logo").project(imgFragment),
       })),
-    { stega: false }
+    { stega: false, tags: tags.navigation }
   );
   if (!header.data?.logo?.asset?.url) {
     return new ImageResponse(<Image sizes="32" alt="favicon" src="/favicon.ico" />);

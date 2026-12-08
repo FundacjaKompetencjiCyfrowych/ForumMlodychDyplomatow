@@ -1,5 +1,5 @@
 import { routing } from "@/i18n/routing";
-import { runQuery } from "@/sanity/groqd";
+import { runQuery, tags } from "@/sanity/groqd";
 import { SanityLive } from "@/sanity/live";
 import { mapMetadata } from "@/sanity/metadata/mapMetadata";
 import { SanityPreview } from "@/sanity/preview/SanityPreview";
@@ -26,6 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const { data } = await runQuery(globalMetadataQuery, {
     parameters: {},
     stega: false, // always set `stega: false` in Next's `generate` functions
+    tags: tags.metadata,
   });
   return {
     metadataBase: new URL(process.env.NEXT_PUBLIC_ORIGIN),
@@ -84,9 +85,9 @@ export default async function RootLayout({
 
   setRequestLocale(locale); // Enables static rendering, this should be done in every page/layout
   const [{ data: translations }, { data: navigation }, { data: orgSeo }] = await Promise.all([
-    runQuery(intlQuery, { parameters: { locale } }),
-    runQuery(navigationQuery, { parameters: { locale } }),
-    runQuery(seoOrgQuery, { stega: false }),
+    runQuery(intlQuery, { parameters: { locale }, tags: tags.translations }),
+    runQuery(navigationQuery, { parameters: { locale }, tags: tags.navigation }),
+    runQuery(seoOrgQuery, { stega: false, tags: tags.settings }),
   ]);
 
   const orgJsonLd = createJsonLdOrganization(orgSeo);

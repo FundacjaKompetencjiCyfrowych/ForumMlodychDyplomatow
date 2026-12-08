@@ -63,13 +63,34 @@ const makeCustomSafeQueryRunner = <TCustomOptions>(
 export const runQuery = makeCustomSafeQueryRunner<{
   stega?: boolean;
   perspective?: "published" | "drafts";
+  tags: string[];
 }>((query, options) =>
   sanityFetch({
     query,
     params: options?.parameters,
     stega: options?.stega,
     perspective: options?.perspective,
+    tags: options?.tags,
   })
 );
 
 export { q };
+
+export const tags = {
+  empty: [],
+  settings: ["settings"],
+  seo: ["settings"],
+  metadata: ["settings"],
+  navigation: ["navigation"],
+  translations: ["translations"],
+  division: (slug?: string) => [slug ? `division:${slug}` : "division"],
+  divisionMeta: (slug?: string) => [slug ? `division:${slug}` : "division", "settings"],
+  publication: (slug?: string) => [slug ? `publication:${slug}` : "publication"],
+  publicationMeta: (slug?: string) => [slug ? `publication:${slug}` : "publication", "settings"],
+  page: (slug?: string) => [slug ? `page:${slug}` : "page"],
+  pageMeta: (slug?: string) => [slug ? `page:${slug}` : "page", "settings"],
+  person: (slug?: string) => [slug ? `person:${slug}` : "person"],
+  personMeta: (slug?: string) => [slug ? `person:${slug}` : "person", "settings"],
+  event: (slug?: string) => [slug ? `event:${slug}` : "event"],
+  eventMeta: (slug?: string) => [slug ? `event:${slug}` : "event", "settings"],
+};

@@ -1,12 +1,9 @@
 import type { Metadata } from "next";
-
-// import { sanityFetch } from "../../sanity/live";
-import { runQuery } from "@/sanity/groqd";
+import { runQuery, tags } from "@/sanity/groqd";
 import { pageQuery, pagesMetadataQuery, pagesSlugQuery } from "@/sanity/queries/page";
 import { SanitySections } from "@/sanity/sections/SanitySections";
 import type { Locale } from "next-intl";
-import { notFound, redirect } from "next/navigation";
-import { tryGettingLocaleSlug } from "../../../lib/links";
+import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import { Breadcrumbs } from "../../../components/ui/breadcrumb";
 import { createSeo } from "../../../lib/seo";
@@ -16,22 +13,21 @@ type Props = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-// Opting into ISR instead of full-static due to searchParams being used on some pages.
-// It could be reworked later to make all the search params components be client-side
-export const revalidate = 3600; // 1 hour
+export const revalidate = false; // Disable automatic revalidate, only revalidate on demand via sanity webhook
 
 export async function generateStaticParams() {
   const { data: pages } = await runQuery(pagesSlugQuery, {
     parameters: {},
     stega: false,
     perspective: "published",
+    tags: tags.empty,
   });
 
   return pages
     .filter((page) => page.slug !== "home")
     .map((page) => ({
       slug: page.slug,
-      locale: page.locale == "pl" ? undefined : page.locale,
+      locale: page.locale,
     }));
 }
 
@@ -46,6 +42,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     parameters,
     stega: false,
     perspective: "published",
+    tags: tags.pageMeta(parameters.slug),
   });
 
   return createSeo(page);
@@ -63,16 +60,10 @@ export default async function Page(props: Props) {
       // now required for eventsSection, sanity complains if this is not provided, even if null
       // Even if this is awkward, it's nicer than modifying page builder for divisions page to inject divisionSlug into eventsSection
     },
+    tags: tags.page(params.slug),
   });
 
   if (!page?._id) {
-    // See if this page exists under a different slug in the current locale, if so - redirect to it
-    // This helps with language change, to stay on the same page.
-    const newSlug = await tryGettingLocaleSlug(params.locale, params.slug);
-    if (newSlug) {
-      return redirect(`/${params.locale}/${newSlug}`);
-    }
-    // Alternatively, Redirect to 404 page
     return notFound();
   }
   const locale = params.locale;

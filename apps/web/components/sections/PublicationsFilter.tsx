@@ -4,7 +4,7 @@ import type { PageBuilderSectionProps } from "../../sanity/queries/pageBuilder";
 import { type Filter } from "../List/FilterList";
 import { Container } from "../ui/container";
 import { PublicationsFilterList } from "../List/instances/PublicationsFilterList";
-import { runQuery } from "@/sanity/groqd";
+import { runQuery, tags } from "@/sanity/groqd";
 
 const getPublicationsAction = async (params: any) => {
   "use server";
@@ -30,6 +30,7 @@ const getPublicationsAction = async (params: any) => {
         limit: params.perPage,
         offset: ((params.page ?? 1) - 1) * params.perPage,
       },
+      tags: tags.publication(),
     }
   );
   return res.data;

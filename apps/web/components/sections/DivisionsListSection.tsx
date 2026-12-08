@@ -2,7 +2,7 @@ import Typography from "../ui/typography";
 import { divisionPreviewQuery } from "@/sanity/queries/division";
 import DivisionPageCard from "../ui/division-page-card";
 import { getTranslations } from "next-intl/server";
-import { runQuery } from "@/sanity/groqd";
+import { runQuery, tags } from "@/sanity/groqd";
 import { PageBuilderSectionProps } from "@/sanity/queries/pageBuilder";
 import { getHeading } from "../../lib/heading";
 import { Container } from "@/components/ui/container";
@@ -24,6 +24,7 @@ const DivisionsListSection = async ({
 
   const { data: divisions } = await runQuery(divisionPreviewQuery, {
     parameters: { locale },
+    tags: tags.division(),
   });
 
   return (

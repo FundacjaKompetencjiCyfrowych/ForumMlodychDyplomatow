@@ -1,4 +1,4 @@
-import { runQuery } from "@/sanity/groqd";
+import { runQuery, tags } from "@/sanity/groqd";
 import {
   singleDivisionQuery,
   divisionsSlugQuery,
@@ -14,9 +14,13 @@ type Props = {
   params: Promise<{ slug: string; locale: Locale }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>; // Dodaj to
 };
-export const revalidate = 3600; // 1 hour
+export const revalidate = false; // Disable automatic revalidate, only revalidate on demand via sanity webhook
 export async function generateStaticParams() {
-  const { data } = await runQuery(divisionsSlugQuery, { stega: false, perspective: "published" });
+  const { data } = await runQuery(divisionsSlugQuery, {
+    stega: false,
+    perspective: "published",
+    tags: tags.empty,
+  });
 
   return data.map((division) => ({
     slug: division.slug,
@@ -30,6 +34,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
       locale: params.locale,
       divisionSlug: params.slug,
     },
+    tags: tags.divisionMeta(params.slug),
   });
   return createSeo(data);
 }
@@ -44,6 +49,7 @@ export default async function DivisionSlugPage(props: Props) {
       divisionSlug: slug,
       locale: locale,
     },
+    tags: tags.division(slug),
   });
 
   if (!division?._id) {
